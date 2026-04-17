@@ -1,0 +1,27 @@
+# Claude Code local settings (machine-specific paths)
+.claude/settings.local.json
+
+# Python bytecode (from hook utils)
+__pycache__/
+*.pyc
+*.pyo
+
+# Hook logs
+logs/
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Dependencies
+node_modules/
+
+# Test output
+coverage/
+
+# Environment
+.env
+.env.*
+
+# OS
+.DS_Store
