@@ -1,5 +1,5 @@
 /**
- * Library entry point for `spotify-cli`.
+ * Library entry point for `spotify-web-cli`.
  *
  * Consumers of the programmatic API (i.e. anyone using this package as a
  * library instead of the CLI) import from here.

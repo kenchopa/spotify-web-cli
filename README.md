@@ -1,4 +1,4 @@
-# spotify-cli
+# spotify-web-cli
 
 A command-line interface for the [Spotify Web API](https://developer.spotify.com/documentation/web-api), with 1:1 coverage of every non-deprecated endpoint.
 

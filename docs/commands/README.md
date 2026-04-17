@@ -19,7 +19,7 @@ npm link
 
 Requires **Node.js 24+** (pinned via `.nvmrc` / `.node-version`).
 
-> A package named `spotify-cli` already exists on the public npm registry under different ownership — it is **not** this project. If this CLI is ever published, it will be under a different name.
+> A package named `spotify-web-cli` already exists on the public npm registry under different ownership — it is **not** this project. If this CLI is ever published, it will be under a different name.
 
 ## Setup
 

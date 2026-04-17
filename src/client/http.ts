@@ -63,15 +63,9 @@ export interface HttpClientOptions {
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE';
 
 export type QueryPrimitive = string | number | boolean;
-export type QueryValue =
-  | QueryPrimitive
-  | readonly QueryPrimitive[]
-  | undefined;
+export type QueryValue = QueryPrimitive | readonly QueryPrimitive[] | undefined;
 
-export type ContentType =
-  | 'application/json'
-  | 'image/jpeg'
-  | 'application/x-www-form-urlencoded';
+export type ContentType = 'application/json' | 'image/jpeg' | 'application/x-www-form-urlencoded';
 
 export interface HttpRequest {
   method: HttpMethod;
@@ -98,10 +92,7 @@ export interface HttpClient {
   request<T>(req: HttpRequest): Promise<T>;
 
   /** Convenience wrapper for `GET`. */
-  get<T>(
-    path: string,
-    opts?: Omit<HttpRequest, 'method' | 'path'>,
-  ): Promise<T>;
+  get<T>(path: string, opts?: Omit<HttpRequest, 'method' | 'path'>): Promise<T>;
 
   /** Convenience wrapper for `POST`. Serializes `body` as JSON by default. */
   post<T>(
@@ -118,10 +109,7 @@ export interface HttpClient {
   ): Promise<T>;
 
   /** Convenience wrapper for `DELETE`. */
-  delete<T>(
-    path: string,
-    opts?: Omit<HttpRequest, 'method' | 'path'>,
-  ): Promise<T>;
+  delete<T>(path: string, opts?: Omit<HttpRequest, 'method' | 'path'>): Promise<T>;
 }
 
 // ---------------------------------------------------------------------------
@@ -137,10 +125,7 @@ function defaultSleep(ms: number): Promise<void> {
   });
 }
 
-function substitutePathParams(
-  path: string,
-  params: Record<string, string> | undefined,
-): string {
+function substitutePathParams(path: string, params: Record<string, string> | undefined): string {
   if (!params) {
     return path;
   }
@@ -194,9 +179,7 @@ function prepareBody(req: HttpRequest): PreparedBody {
       if (typeof req.body === 'string') {
         return { body: req.body, contentType };
       }
-      throw new Error(
-        'image/jpeg body must be a Uint8Array/Buffer or base64 string',
-      );
+      throw new Error('image/jpeg body must be a Uint8Array/Buffer or base64 string');
     }
     case 'application/x-www-form-urlencoded': {
       if (req.body instanceof URLSearchParams) {
@@ -204,9 +187,7 @@ function prepareBody(req: HttpRequest): PreparedBody {
       }
       if (typeof req.body === 'object' && !Array.isArray(req.body)) {
         const params = new URLSearchParams();
-        for (const [key, value] of Object.entries(
-          req.body as Record<string, unknown>,
-        )) {
+        for (const [key, value] of Object.entries(req.body as Record<string, unknown>)) {
           if (value === undefined || value === null) continue;
           if (
             typeof value === 'string' ||
@@ -215,9 +196,7 @@ function prepareBody(req: HttpRequest): PreparedBody {
           ) {
             params.set(key, String(value));
           } else {
-            throw new Error(
-              `Form body field "${key}" must be string|number|boolean`,
-            );
+            throw new Error(`Form body field "${key}" must be string|number|boolean`);
           }
         }
         return { body: params, contentType };
@@ -304,7 +283,7 @@ export function createHttpClient(options: HttpClientOptions): HttpClient {
   const tokenProvider = options.tokenProvider;
   const fetchImpl = options.fetch ?? globalThis.fetch.bind(globalThis);
   const maxRetries = options.maxRetries ?? DEFAULT_MAX_RETRIES;
-  const userAgent = options.userAgent ?? `spotify-cli/${PACKAGE_VERSION}`;
+  const userAgent = options.userAgent ?? `spotify-web-cli/${PACKAGE_VERSION}`;
   const sleep = options.sleep ?? defaultSleep;
   const now: () => number = options.now ?? ((): number => Date.now());
 
@@ -360,9 +339,7 @@ export function createHttpClient(options: HttpClientOptions): HttpClient {
     let retries = 0;
     for (;;) {
       req.signal?.throwIfAborted();
-      const accessToken = req.noAuth
-        ? undefined
-        : await tokenProvider.getAccessToken();
+      const accessToken = req.noAuth ? undefined : await tokenProvider.getAccessToken();
       const response = await performFetch(req, accessToken);
       const status = response.status;
 

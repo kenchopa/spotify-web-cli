@@ -3,8 +3,8 @@
  *
  * Persists a single {@link StoredTokens} JSON record at
  * `$SPOTIFY_CLI_CONFIG_DIR/tokens.json` (falling back to
- * `$XDG_CONFIG_HOME/spotify-cli/tokens.json` and finally
- * `~/.config/spotify-cli/tokens.json`).
+ * `$XDG_CONFIG_HOME/spotify-web-cli/tokens.json` and finally
+ * `~/.config/spotify-web-cli/tokens.json`).
  *
  * - Directory mode: `0700`.
  * - File mode: `0600`.
@@ -34,8 +34,8 @@ const TOKEN_FILE_MODE = 0o600;
  *
  * Priority:
  *   1. `$SPOTIFY_CLI_CONFIG_DIR` — explicit override, used as-is.
- *   2. `$XDG_CONFIG_HOME/spotify-cli` — per the XDG base-directory spec.
- *   3. `~/.config/spotify-cli` — canonical fallback.
+ *   2. `$XDG_CONFIG_HOME/spotify-web-cli` — per the XDG base-directory spec.
+ *   3. `~/.config/spotify-web-cli` — canonical fallback.
  */
 export function getConfigDir(): string {
   const explicit = process.env.SPOTIFY_CLI_CONFIG_DIR;
@@ -44,9 +44,9 @@ export function getConfigDir(): string {
   }
   const xdg = process.env.XDG_CONFIG_HOME;
   if (xdg && xdg.length > 0) {
-    return path.join(xdg, 'spotify-cli');
+    return path.join(xdg, 'spotify-web-cli');
   }
-  return path.join(os.homedir(), '.config', 'spotify-cli');
+  return path.join(os.homedir(), '.config', 'spotify-web-cli');
 }
 
 /** Absolute path of the tokens file. */
@@ -103,11 +103,7 @@ export async function load(): Promise<StoredTokens | null> {
   // `JSON.parse` throws SyntaxError on malformed input — deliberately
   // propagated so callers can distinguish "no token" from "bad token".
   const parsed = JSON.parse(raw) as unknown;
-  if (
-    typeof parsed !== 'object' ||
-    parsed === null ||
-    Array.isArray(parsed)
-  ) {
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
     throw new SyntaxError(`tokens file ${tokenPath} is not a JSON object`);
   }
   return parsed as StoredTokens;

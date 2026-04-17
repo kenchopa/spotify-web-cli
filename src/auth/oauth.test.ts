@@ -18,12 +18,7 @@ import * as path from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  createUserTokenProvider,
-  login,
-  logout,
-  status,
-} from './oauth.js';
+import { createUserTokenProvider, login, logout, status } from './oauth.js';
 import * as tokenStore from './token-store.js';
 import { SpotifyAuthError } from '../client/errors.js';
 
@@ -81,7 +76,7 @@ function jsonResponse(status: number, body: unknown): Response {
 beforeEach(async () => {
   snapshotEnv();
   delete process.env.SPOTIFY_CLI_CONFIG_DIR;
-  tmpRoot = path.join(os.tmpdir(), `spotify-cli-oauth-${randomUUID()}`);
+  tmpRoot = path.join(os.tmpdir(), `spotify-web-cli-oauth-${randomUUID()}`);
   process.env.XDG_CONFIG_HOME = tmpRoot;
   await fs.mkdir(tmpRoot, { recursive: true });
 });
@@ -105,9 +100,7 @@ describe('login', () => {
       const params = body as URLSearchParams;
       expect(params.get('grant_type')).toBe('authorization_code');
       expect(params.get('code')).toBe('xyz');
-      expect(params.get('redirect_uri')).toBe(
-        `http://127.0.0.1:${String(port)}/callback`,
-      );
+      expect(params.get('redirect_uri')).toBe(`http://127.0.0.1:${String(port)}/callback`);
       expect(params.get('client_id')).toBe('test-client-id');
       expect(params.get('code_verifier')).toBeTruthy();
       return Promise.resolve(
@@ -128,9 +121,7 @@ describe('login', () => {
       expect(state).not.toBeNull();
       // Hit the loopback server after login() returns control to the event loop.
       setTimeout(() => {
-        void fetch(
-          `http://127.0.0.1:${String(port)}/callback?code=xyz&state=${String(state)}`,
-        );
+        void fetch(`http://127.0.0.1:${String(port)}/callback?code=xyz&state=${String(state)}`);
       }, 10);
       return Promise.resolve();
     });
@@ -173,9 +164,7 @@ describe('login', () => {
     const fetchStub = vi.fn();
     const openBrowser = vi.fn((): Promise<void> => {
       setTimeout(() => {
-        void fetch(
-          `http://127.0.0.1:${String(port)}/callback?code=xyz&state=wrong`,
-        );
+        void fetch(`http://127.0.0.1:${String(port)}/callback?code=xyz&state=wrong`);
       }, 10);
       return Promise.resolve();
     });
@@ -231,16 +220,12 @@ describe('login', () => {
   it('surfaces token-endpoint failures as SpotifyAuthError', async () => {
     const port = await pickFreePort();
     const fetchStub = vi.fn(() =>
-      Promise.resolve(
-        jsonResponse(400, { error: 'invalid_grant', error_description: 'nope' }),
-      ),
+      Promise.resolve(jsonResponse(400, { error: 'invalid_grant', error_description: 'nope' })),
     );
     const openBrowser = vi.fn((url: string): Promise<void> => {
       const state = new URL(url).searchParams.get('state');
       setTimeout(() => {
-        void fetch(
-          `http://127.0.0.1:${String(port)}/callback?code=xyz&state=${String(state)}`,
-        );
+        void fetch(`http://127.0.0.1:${String(port)}/callback?code=xyz&state=${String(state)}`);
       }, 10);
       return Promise.resolve();
     });

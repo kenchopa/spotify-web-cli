@@ -30,13 +30,13 @@ Auth module                    src/auth/*
 
 ### Module seams
 
-| Layer      | Public surface                                        | Consumed by                    |
-|------------|-------------------------------------------------------|--------------------------------|
-| `auth`     | `login`, `logout`, `status`, `createUserTokenProvider`, `createAppTokenProvider` | CLI, resource tests, HTTP client |
-| `client`   | `createHttpClient`, `HttpClient`, `HttpRequest`, `TokenProvider`, typed errors, `paginate`, `collect`, `types.ts` | Resources, tests |
-| `resources`| One function per documented endpoint. `(client, input) => Promise<output>` | Commands, tests, library users |
-| `commands` | `register<Group>Commands(program)` functions         | CLI assembly (`src/cli.ts`)    |
-| `output`   | `render(data, format, options)` + formatters          | Commands                       |
+| Layer       | Public surface                                                                                                    | Consumed by                      |
+| ----------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| `auth`      | `login`, `logout`, `status`, `createUserTokenProvider`, `createAppTokenProvider`                                  | CLI, resource tests, HTTP client |
+| `client`    | `createHttpClient`, `HttpClient`, `HttpRequest`, `TokenProvider`, typed errors, `paginate`, `collect`, `types.ts` | Resources, tests                 |
+| `resources` | One function per documented endpoint. `(client, input) => Promise<output>`                                        | Commands, tests, library users   |
+| `commands`  | `register<Group>Commands(program)` functions                                                                      | CLI assembly (`src/cli.ts`)      |
+| `output`    | `render(data, format, options)` + formatters                                                                      | Commands                         |
 
 **Dependency direction**: CLI → commands → resources → client. Resources
 never import commands; client never imports resources. Auth sits parallel to
@@ -67,14 +67,14 @@ Every error class extends `Error` and is defined in `src/client/errors.ts`.
 Commander exit-code mapping is enforced by the global error handler in
 `src/cli.ts`.
 
-| Error class             | Trigger                                   | HTTP      | Exit code |
-|-------------------------|-------------------------------------------|-----------|-----------|
-| `SpotifyAuthError`      | Missing/invalid token, OAuth failure      | 401 / 403 | `2`       |
-| `SpotifyRateLimitError` | Rate limit exhausted after Retry-After    | `429`     | `3`       |
-| `SpotifyNotFoundError`  | Resource not found                         | `404`     | `4`       |
-| `SpotifyBadRequestError`| Validation / malformed input              | `400`     | `5`       |
-| `SpotifyApiError`       | All other non-2xx (typically 5xx)         | 5xx       | `1`       |
-| Any other `Error`       | Unknown / unexpected                      | —         | `1`       |
+| Error class              | Trigger                                | HTTP      | Exit code |
+| ------------------------ | -------------------------------------- | --------- | --------- |
+| `SpotifyAuthError`       | Missing/invalid token, OAuth failure   | 401 / 403 | `2`       |
+| `SpotifyRateLimitError`  | Rate limit exhausted after Retry-After | `429`     | `3`       |
+| `SpotifyNotFoundError`   | Resource not found                     | `404`     | `4`       |
+| `SpotifyBadRequestError` | Validation / malformed input           | `400`     | `5`       |
+| `SpotifyApiError`        | All other non-2xx (typically 5xx)      | 5xx       | `1`       |
+| Any other `Error`        | Unknown / unexpected                   | —         | `1`       |
 
 A successful command exits `0`.
 
@@ -86,26 +86,26 @@ These flags are registered at the program level (`src/cli.ts`) and apply to
 every sub-command. Individual commands declare their own command-local flags
 (`--ids`, `--market`, etc.) on top.
 
-| Flag                     | Default                    | Notes |
-|--------------------------|----------------------------|-------|
-| `--format <json\|table\|csv>` | `table` (tty) / `json` (pipe) | Output formatter pick |
-| `--limit <n>`            | endpoint-specific          | Overrides command's limit where supported |
-| `--offset <n>`           | endpoint-specific          | Overrides command's offset where supported |
-| `--market <code>`        | unset                      | ISO 3166-1 alpha-2; also readable from env |
-| `--app-auth`             | false                      | Use Client-Credentials token instead of user token |
-| `--verbose`              | false                      | Increase log level to `debug` |
+| Flag                          | Default                       | Notes                                              |
+| ----------------------------- | ----------------------------- | -------------------------------------------------- |
+| `--format <json\|table\|csv>` | `table` (tty) / `json` (pipe) | Output formatter pick                              |
+| `--limit <n>`                 | endpoint-specific             | Overrides command's limit where supported          |
+| `--offset <n>`                | endpoint-specific             | Overrides command's offset where supported         |
+| `--market <code>`             | unset                         | ISO 3166-1 alpha-2; also readable from env         |
+| `--app-auth`                  | false                         | Use Client-Credentials token instead of user token |
+| `--verbose`                   | false                         | Increase log level to `debug`                      |
 
 ---
 
 ## 5. Environment variables
 
-| Variable                     | Purpose                                     | Default                           |
-|------------------------------|---------------------------------------------|-----------------------------------|
-| `SPOTIFY_CLIENT_ID`          | Required — Spotify App client ID            | —                                 |
-| `SPOTIFY_CLIENT_SECRET`      | Required only for `--app-auth`              | —                                 |
-| `SPOTIFY_REDIRECT_URI`       | PKCE loopback redirect                      | `http://127.0.0.1:8888/callback`  |
-| `SPOTIFY_CLI_LOG_LEVEL`      | `error`, `warn`, `info`, `debug`            | `info`                            |
-| `SPOTIFY_CLI_CONFIG_DIR`     | Override token store directory              | `~/.config/spotify-cli`           |
+| Variable                 | Purpose                          | Default                          |
+| ------------------------ | -------------------------------- | -------------------------------- |
+| `SPOTIFY_CLIENT_ID`      | Required — Spotify App client ID | —                                |
+| `SPOTIFY_CLIENT_SECRET`  | Required only for `--app-auth`   | —                                |
+| `SPOTIFY_REDIRECT_URI`   | PKCE loopback redirect           | `http://127.0.0.1:8888/callback` |
+| `SPOTIFY_CLI_LOG_LEVEL`  | `error`, `warn`, `info`, `debug` | `info`                           |
+| `SPOTIFY_CLI_CONFIG_DIR` | Override token store directory   | `~/.config/spotify-web-cli`      |
 
 The first `spotify <anything>` call with no stored token prints a one-liner
 `Run 'spotify auth login' first.` and exits `2`.
@@ -114,7 +114,7 @@ The first `spotify <anything>` call with no stored token prints a one-liner
 
 ## 6. Token storage
 
-- Path: `$SPOTIFY_CLI_CONFIG_DIR/tokens.json` (default `~/.config/spotify-cli/tokens.json`).
+- Path: `$SPOTIFY_CLI_CONFIG_DIR/tokens.json` (default `~/.config/spotify-web-cli/tokens.json`).
 - Directory mode: `0700`.
 - File mode: `0600`.
 - Contents: single JSON object matching `StoredTokens` (`accessToken`,

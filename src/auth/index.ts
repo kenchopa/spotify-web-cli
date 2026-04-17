@@ -13,7 +13,7 @@
 export type AuthMode = 'user' | 'app';
 
 /**
- * Persisted token record — written to `~/.config/spotify-cli/tokens.json`
+ * Persisted token record — written to `~/.config/spotify-web-cli/tokens.json`
  * with mode `0600` in a `0700` directory.
  */
 export interface StoredTokens {
@@ -60,7 +60,4 @@ export {
   type UserTokenProviderOptions,
 } from './oauth.js';
 
-export {
-  createAppTokenProvider,
-  type AppTokenProviderOptions,
-} from './client-credentials.js';
+export { createAppTokenProvider, type AppTokenProviderOptions } from './client-credentials.js';

@@ -2,7 +2,7 @@
  * Unit tests for the on-disk token store.
  *
  * Each test uses a unique temp directory rooted under `os.tmpdir()` so the
- * assertions never touch a developer's real `~/.config/spotify-cli` file.
+ * assertions never touch a developer's real `~/.config/spotify-web-cli` file.
  * `XDG_CONFIG_HOME` is set before each test so `getConfigDir()` resolves
  * inside the sandbox, and `SPOTIFY_CLI_CONFIG_DIR` is deliberately cleared
  * (it would take precedence otherwise).
@@ -24,12 +24,9 @@ import type { StoredTokens } from './index.js';
 import type { Stats } from 'node:fs';
 import type * as FsPromises from 'node:fs/promises';
 
-
 /** Runtime-swappable `rename()` implementation. `null` means "pass-through". */
 interface RenameOverride {
-  fn:
-    | ((src: string | Buffer | URL, dest: string | Buffer | URL) => Promise<void>)
-    | null;
+  fn: ((src: string | Buffer | URL, dest: string | Buffer | URL) => Promise<void>) | null;
 }
 const renameOverride: RenameOverride = { fn: null };
 
@@ -48,14 +45,8 @@ vi.mock('node:fs/promises', async () => {
 
 // Import after the mock is declared so the mocked module is what's resolved.
 const fs = await import('node:fs/promises');
-const {
-  canReadTokenFile,
-  clear,
-  getConfigDir,
-  getTokenPath,
-  load,
-  save,
-} = await import('./token-store.js');
+const { canReadTokenFile, clear, getConfigDir, getTokenPath, load, save } =
+  await import('./token-store.js');
 
 const SAVED_ENV: Record<string, string | undefined> = {};
 
@@ -90,7 +81,7 @@ const userTokens: StoredTokens = {
 beforeEach(async () => {
   snapshotEnv();
   delete process.env.SPOTIFY_CLI_CONFIG_DIR;
-  tmpRoot = path.join(os.tmpdir(), `spotify-cli-test-${randomUUID()}`);
+  tmpRoot = path.join(os.tmpdir(), `spotify-web-cli-test-${randomUUID()}`);
   process.env.XDG_CONFIG_HOME = tmpRoot;
   await fs.mkdir(tmpRoot, { recursive: true });
   renameOverride.fn = null;
@@ -110,16 +101,16 @@ describe('getConfigDir / getTokenPath', () => {
     expect(getTokenPath()).toBe(path.join('/tmp/explicit-override', 'tokens.json'));
   });
 
-  it('falls back to $XDG_CONFIG_HOME/spotify-cli', () => {
+  it('falls back to $XDG_CONFIG_HOME/spotify-web-cli', () => {
     const dir = getConfigDir();
-    expect(dir).toBe(path.join(tmpRoot, 'spotify-cli'));
+    expect(dir).toBe(path.join(tmpRoot, 'spotify-web-cli'));
     expect(getTokenPath()).toBe(path.join(dir, 'tokens.json'));
   });
 
-  it('falls back to ~/.config/spotify-cli when neither env var is set', () => {
+  it('falls back to ~/.config/spotify-web-cli when neither env var is set', () => {
     delete process.env.XDG_CONFIG_HOME;
     delete process.env.SPOTIFY_CLI_CONFIG_DIR;
-    expect(getConfigDir()).toBe(path.join(os.homedir(), '.config', 'spotify-cli'));
+    expect(getConfigDir()).toBe(path.join(os.homedir(), '.config', 'spotify-web-cli'));
   });
 });
 

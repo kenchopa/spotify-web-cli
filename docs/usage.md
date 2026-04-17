@@ -88,7 +88,7 @@ PKCE (Proof Key for Code Exchange) is the OAuth flow for clients that can't safe
 5. Spotify's server redirects your browser back to `http://127.0.0.1:8888/callback?code=<auth-code>&state=<state>`.
 6. The local server receives the request, checks that `state` matches (defence against CSRF), captures the `code`, and shuts down.
 7. The CLI POSTs `code` + `code_verifier` to `accounts.spotify.com/api/token` and receives an `access_token` + `refresh_token`.
-8. Tokens are written to `${XDG_CONFIG_HOME:-~/.config}/spotify-cli/tokens.json` with mode `0600`.
+8. Tokens are written to `${XDG_CONFIG_HOME:-~/.config}/spotify-web-cli/tokens.json` with mode `0600`.
 
 **The redirect URI is the contract between steps 3 and 5.** Spotify refuses to forward the user back to any URI that isn't on the whitelist you configured in the dashboard. If there's any mismatch — even a trailing slash — you'll see `INVALID_CLIENT: Invalid redirect URI` or `redirect_uri: Not matching configuration` and the flow never reaches the callback.
 
@@ -350,13 +350,13 @@ Set at the root; every sub-command sees them.
 
 ## Environment variables
 
-| Name                     | Default                                     | Purpose                                                                         |
-| ------------------------ | ------------------------------------------- | ------------------------------------------------------------------------------- |
-| `SPOTIFY_CLIENT_ID`      | —                                           | Your app's Client ID. Required for every real API call.                         |
-| `SPOTIFY_CLIENT_SECRET`  | —                                           | Your app's Client Secret. Only read when using `--app-auth`.                    |
-| `SPOTIFY_REDIRECT_URI`   | `http://127.0.0.1:8888/callback`            | Must match the URI registered on your Spotify app.                              |
-| `SPOTIFY_CLI_LOG_LEVEL`  | unset                                       | Set to `debug` to see per-request lines on stderr (same effect as `--verbose`). |
-| `SPOTIFY_CLI_CONFIG_DIR` | `${XDG_CONFIG_HOME:-~/.config}/spotify-cli` | Where `tokens.json` is stored (dir mode `0700`, file mode `0600`).              |
+| Name                     | Default                                         | Purpose                                                                         |
+| ------------------------ | ----------------------------------------------- | ------------------------------------------------------------------------------- |
+| `SPOTIFY_CLIENT_ID`      | —                                               | Your app's Client ID. Required for every real API call.                         |
+| `SPOTIFY_CLIENT_SECRET`  | —                                               | Your app's Client Secret. Only read when using `--app-auth`.                    |
+| `SPOTIFY_REDIRECT_URI`   | `http://127.0.0.1:8888/callback`                | Must match the URI registered on your Spotify app.                              |
+| `SPOTIFY_CLI_LOG_LEVEL`  | unset                                           | Set to `debug` to see per-request lines on stderr (same effect as `--verbose`). |
+| `SPOTIFY_CLI_CONFIG_DIR` | `${XDG_CONFIG_HOME:-~/.config}/spotify-web-cli` | Where `tokens.json` is stored (dir mode `0700`, file mode `0600`).              |
 
 ---
 
@@ -393,7 +393,7 @@ spotify tracks saved-contains --ids 0eGsygTp906u18L0Oimnem | jq '.[0]' || echo "
 
 - **`429` rate limit** — The HTTP client respects `Retry-After` and retries up to 3× with backoff. If you still hit it, space out calls or batch them (`get-several` instead of a loop of `get`).
 
-- **Token lives where?** — `${XDG_CONFIG_HOME:-~/.config}/spotify-cli/tokens.json`, mode `0600`. `spotify auth logout` removes it; `SPOTIFY_CLI_CONFIG_DIR` lets you move it.
+- **Token lives where?** — `${XDG_CONFIG_HOME:-~/.config}/spotify-web-cli/tokens.json`, mode `0600`. `spotify auth logout` removes it; `SPOTIFY_CLI_CONFIG_DIR` lets you move it.
 
 - **`INVALID_CLIENT: Invalid redirect URI` / `redirect_uri: Not matching configuration`** — The URI the CLI sent doesn't exactly match any of the URIs whitelisted on the Spotify dashboard. Spotify does byte-for-byte matching — no normalization.
 
