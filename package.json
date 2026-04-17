@@ -3,6 +3,23 @@
   "version": "0.0.1",
   "type": "module",
   "description": "Command-line interface for the Spotify Web API.",
+  "keywords": [
+    "spotify",
+    "cli",
+    "spotify-api",
+    "spotify-web-api",
+    "music"
+  ],
+  "author": "Kengy Van Hijfte <development@kengy.be>",
+  "license": "MIT",
+  "homepage": "https://github.com/kenchopa/spotify-web-cli#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kenchopa/spotify-web-cli.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kenchopa/spotify-web-cli/issues"
+  },
   "bin": {
     "spotify": "dist/bin/spotify.js"
   },
@@ -12,7 +29,8 @@
   "files": [
     "dist",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
